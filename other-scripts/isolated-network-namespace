@@ -9,7 +9,7 @@ VETH_NSEXT_NAME=veth-isltd-ext
 VETH_NSINT_NAME=veth-isltd-int
 
     VETH_NSMASK=192.168.254.0/24
-#VETH_NSEXT_ADDR=192.168.254.4/24
+VETH_NSEXT_ADDR=192.168.254.4/24
 VETH_NSINT_ADDR=192.168.254.3/24
 
 LAN_NETWORK=192.168.1.0/24
@@ -35,14 +35,16 @@ function create
 
 	mkdir --parents /etc/netns/$NSNAME
 	echo nameserver $NSNAME_GATEWAY > /etc/netns/$NSNAME/resolv.conf
+
+	sysctl -w "net.ipv4.ping_group_range=0 2147483647"
 }
 
 function destroy
 {
-	set -eux
+	set -ux
 
 	#ip link set $VETH_NSEXT_NAME down nomaster
-
+	
 	# removing namespace will delete VETH_INT device, and that will remove counterpart VETH_EXT device
 	# so the only thing that we need to do is delete network namespace itself, and /etc/netns/$NSNAME directory
 	rm -r /etc/netns/$NSNAME
