@@ -250,6 +250,17 @@ Intermediate CA certificate:
 
    # -extensions v3_ca - добавит обязательный basicConstraints = critical,CA:true, а так же X509v3 Subject Key Identifier, X509v3 Authority Key Identifier
 
+*****************************************************************************************
+ECDSA ключи:
+список поддерживаемых алгоритмов можно посмотреть
+openssl ecparam -list_curves
+Сгенерить ключ
+openssl ecparam -genkey -out ec-ca-key.pem -name prime256v1
+
+prime256v1 вроде как good enough default, 
+Ed25519 - более современная быстрая кривая, но, вроде как, до сих пор не идельно поддерживается всеми современными браузерами(нужно уточнить)
+
+сгенеринный ключ можно передать в openssl req -x509 ключом -key
 
 *****************************************************************************************
 Сертификат и ключ для подписи exe с помощью signtool:
