@@ -1,0 +1,28 @@
+#!/bin/bash
+
+VETH_NSINT_ADDR=192.168.254.3/24
+DEFAULT_GATEWAY=192.168.1.1
+LAN_NETWORK=192.168.1.0/24
+
+
+function create
+{
+	set -eux
+
+	ip route add ${LAN_NETWORK} dev eno1 table 100
+	ip route add default via ${DEFAULT_GATEWAY} table 100
+	ip rule add from ${VETH_NSINT_ADDR%/*} lookup 100
+}
+
+function destroy
+{
+	set -ux
+
+	ip rule del from ${VETH_NSINT_ADDR%/*} lookup 100
+	ip route flush table 100
+}
+
+
+case "$1" in
+	create|destroy) "$1" ;;
+esac
